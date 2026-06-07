@@ -1,6 +1,10 @@
 ---
 title: "Challenge: Deploy End-to-End"
 type: "reading"
+quizQuestion: "For a successful deploy flow on Arb Sepolia, which client step is required before decrypting for view?"
+quizOptions: "Create or select a self-permit with the connected client|Call `approve` on FHERC20|Use `publicClient.writeContract` only|Deploy to mainnet first"
+quizCorrectIndex: "0"
+quizHint: "A permit is required by `decryptForView` when ACL restricts access."
 ---
 
 # Challenge: Deploy End-to-End

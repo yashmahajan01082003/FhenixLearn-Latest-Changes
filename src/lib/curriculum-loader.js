@@ -39,8 +39,8 @@ function parseFrontmatter(content) {
 }
 
 function extractStarterCode(content) {
-    // Extract the first ```solidity code block from the content
-    const codeBlockRegex = /```solidity\s*\n([\s\S]*?)```/;
+    // Extract the first fenced code block (any language) from the content
+    const codeBlockRegex = /```[^\n]*\n([\s\S]*?)```/;
     const match = content.match(codeBlockRegex);
     return match ? match[1].trim() : null;
 }

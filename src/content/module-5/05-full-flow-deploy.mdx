@@ -1,6 +1,10 @@
 ---
 title: "Full Flow: Encrypt → Write → Read → Decrypt"
 type: "reading"
+quizQuestion: "In the full encrypt → write → read → decrypt flow, what should you do immediately after reading the ciphertext handle from the contract?"
+quizOptions: "Call client.decryptForView(handle, type).execute()|Publish the plaintext on-chain first|Re-encrypt the handle|Disconnect the client"
+quizCorrectIndex: "0"
+quizHint: "After reading the handle, the next client-side step is decryption for a UI display."
 ---
 
 # Full Flow: Encrypt → Write → Read → Decrypt

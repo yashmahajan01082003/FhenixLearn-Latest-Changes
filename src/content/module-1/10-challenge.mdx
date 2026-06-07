@@ -1,7 +1,8 @@
 ---
 title: "Challenge: Encrypted Hello World"
 type: "sandbox"
-requiredPatterns: "contract HiddenValue, euint32 private val, function set, InEuint32 calldata, FHE.asEuint32, function get, returns (euint32), return val"
+requiredPatterns: "contract HiddenValue, euint32 private val, function set, InEuint32 calldata, FHE.asEuint32, FHE.allowThis(val), FHE.allowSender(val), function get, returns (euint32), return val"
+hint: "Fill in the TODOs: convert the encrypted input, store it, and set ACL permissions so the stored handle can be reused and decrypted by the sender."
 successMessage: "Your HiddenValue contract is correctly structured! You've mastered encrypted state storage. 🎉"
 ---
 
@@ -84,3 +85,13 @@ Once you complete this challenge, you'll understand:
 - That FHE enables private storage on public blockchains
 
 This foundation prepares you for Module 2, where you'll learn about encrypted operations and more complex FHE patterns.
+
+## Implementation Hint
+
+```solidity
+function set(InEuint32 calldata encryptedInput) public {
+    val = FHE.asEuint32(encryptedInput);
+    FHE.allowThis(val);
+    FHE.allowSender(val);
+}
+```

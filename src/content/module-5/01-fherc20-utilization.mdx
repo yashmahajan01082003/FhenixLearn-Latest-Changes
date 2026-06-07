@@ -1,6 +1,10 @@
 ---
 title: "FHERC20 Utilization"
 type: "reading"
+quizQuestion: "In FHERC20, how should a dApp delegate permission to move confidential tokens on behalf of a user?"
+quizOptions: "Use `setOperator(operator, until)` and `confidentialTransferFrom`|Use `approve`/`allowance` like standard ERC20|Call `FHE.allowPublic` on the token balance|Use `transferFrom` with a signed permit`
+quizCorrectIndex: "0"
+quizHint: "FHERC20 uses an operator model, not ERC20 approvals."
 ---
 
 # FHERC20 Utilization

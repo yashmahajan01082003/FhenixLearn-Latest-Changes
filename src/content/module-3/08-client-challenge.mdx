@@ -1,15 +1,20 @@
 ---
 title: "Challenge: Fix This Code"
-type: "reading"
+type: "sandbox"
+requiredPatterns: "client.connect, encryptInputs, decryptForView, client.permits.getOrCreateSelfPermit"
+editorLanguage: "ts"
+hint: "Ensure the client is connected and a permit exists before decryption. Use .execute() on builders."
+successMessage: "Nice! You fixed the client flow: connected, encrypted, and decrypted correctly."
 ---
 
 # Module 3 Challenge: Fix This Code
 
-**Type:** Fix this code
+**Type:** Fix this code (client-side)
 
-The client code below has several issues. Identify and fix them.
+The client code below has several issues. Identify and fix them so the encrypt → write → read → decrypt flow runs correctly.
 
 ```ts
+// Starter client flow (fix the order and missing permit)
 import { createCofheConfig, createCofheClient } from "@cofhe/sdk/web";
 import { chains } from "@cofhe/sdk/chains";
 import { Encryptable, FheTypes } from "@cofhe/sdk";
@@ -17,28 +22,24 @@ import { Encryptable, FheTypes } from "@cofhe/sdk";
 const config = createCofheConfig({ supportedChains: [chains.arbSepolia] });
 const client = createCofheClient(config);
 
-// Write a value
-const [enc] = await client.encryptInputs([Encryptable.uint32(100n)]).execute();
-await myContract.setValue(enc);
+// TODO: connect the client with publicClient and walletClient
 
-// Read and decrypt
-const ctHash = await myContract.getValue();
-const plain = await client.decryptForView(ctHash, FheTypes.Uint32).execute();
-console.log(plain);
+// TODO: encrypt inputs (use .execute())
+
+// TODO: write the encrypted value to the contract
+
+// TODO: read the ciphertext handle and decrypt for view (ensure permit)
+
 ```
 
 ---
 
 **Expected fixes:**
 
-1. **Connect before use:** Call `await client.connect(publicClient, walletClient)` before `encryptInputs` and `decryptForView`. Otherwise `NotConnected` will be thrown.
+1. **Connect before use:** Call `await client.connect(publicClient, walletClient)` before `encryptInputs` and `decryptForView`.
 
-2. **Encrypt API:** The builder terminator is `.execute()`.
+2. **Encrypt API:** Terminate `.encryptInputs(...).execute()` to get the InE tuple.
 
-3. **Decrypt API:** `decryptForView` always requires a permit. Create/select one before decrypting:
-   ```ts
-   await client.permits.getOrCreateSelfPermit();
-   const plain = await client.decryptForView(ctHash, FheTypes.Uint32).execute();
-   ```
+3. **Decrypt API:** Call `await client.permits.getOrCreateSelfPermit()` before `decryptForView`.
 
-4. **Permit + scope correctness:** If you get permit/ACL errors, confirm you're connected to the right `chainId` and `account` (permits are scoped to both).
+4. **Order & scope:** Ensure `chainId` and `account` match when creating permits.

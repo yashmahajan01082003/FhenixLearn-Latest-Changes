@@ -1,6 +1,10 @@
 ---
 title: "Encrypt and Write Hooks"
 type: "reading"
+checkpointQuestion: "What is the correct order of steps when sending encrypted data to a contract?"
+checkpointOptions: "Write transaction, then encrypt inputs|Encrypt inputs with encryptInputs(), then write transaction with the InE* argument|Decrypt the inputs, then write normally|Skip encryption and use trivial encryption"
+checkpointCorrectIndex: "1"
+checkpointHint: "The lesson shows Step 1 as 'Encrypt inputs' and Step 2 as 'Write transaction', treating them as separate UI states."
 ---
 
 # Encrypt and Write (Canonical SDK Flow)

@@ -1,87 +1,99 @@
 export const CURRICULUM = [
   {
-    id: 'module-1',
-    slug: 'foundations-encrypted-computation',
-    title: 'Module 1: Foundations of Encrypted Computation',
-    description: 'Establish the conceptual base. Understand why Ethereum’s transparency creates privacy limitations, how PETs solve them, and what FHE uniquely unlocks.',
-    estimatedHours: 3,
-    lessons: [
       {
-        id: 'm1-l1',
-        title: 'The Transparency Problem on Ethereum',
-        type: 'reading',
-        content: `
-# 1. The Transparency Problem on Ethereum
+    id: 'm1-final',
+    title: 'Challenge: Encrypted Hello World',
+    type: 'sandbox',
+    starterCode: `// Challenge: Encrypted Hello World (starter)
+  // Goal: Implement a contract that stores an euint32 value.
 
-Ethereum was designed for *verifiable* computation, not *private* computation.
-This means every step of a smart contract’s execution is visible to everyone observing the chain—including users, operators, competitors, adversaries, or bots.
+  contract HiddenValue {
+    // Store an encrypted uint32 value
+    euint32 private val;
 
-Understanding the transparency problem is core to understanding why FHE matters.
+    // Set the encrypted value
+    function set(InEuint32 calldata encryptedInput) public {
+      // TODO: Convert the input wrapper to euint32 and store it
+      // Hint: Use FHE.asEuint32()
 
-## 1.1 Storage Is Public
+      // TODO: Set ACL permissions so the value can be used later
+      // Hint: Use FHE.allowThis(val) and FHE.allowSender(val)
+    }
 
-All state variables—public, internal, private—are readable via \`eth_getStorageAt\`.
+    // Get the encrypted value (returns a handle, not plaintext)
+    function get() public view returns (euint32) {
+      return val;
+    }
+  }`,
+    content: `
+  # Challenge: Encrypted Hello World
+  In this challenge, you will create your first privacy-preserving smart contract that stores encrypted data.
 
-This reveals:
-* account balances
-* strategy parameters
-* vault positions
-* auction bids
-* game state
-* internal state machines
-* anything stored in contract storage
+  ## Starter Contract (see editor)
 
-“Private” variables in Solidity only restrict access from other contracts, not from observers.
+  ```solidity
+  // SPDX-License-Identifier: MIT
+  pragma solidity ^ 0.8.25;
 
-## 1.2 Events Are Public
+import "@fhenixprotocol/cofhe-contracts/FHE.sol";
 
-Every emitted event becomes part of the permanent log history:
-* parameters
-* indexed fields
-* metadata
-* transaction context
+  contract HiddenValue {
+    // Store an encrypted uint32 value
+    euint32 private val;
 
-Events are globally visible and indexed by block explorers. Even if an event carries an encrypted value, its existence, ordering, and correlation leak information.
+  // Set the encrypted value
+  function set(InEuint32 calldata encryptedInput) public {
+    // TODO: Convert the input wrapper to euint32 and store it
+    // Hint: Use FHE.asEuint32()
 
-## 1.3 Branching Reveals Logic Paths
+    // TODO: Set ACL permissions so the value can be used later
+    // Hint: Use FHE.allowThis(val) and FHE.allowSender(val)
+  }
 
-EVM branching (if/else, require) leaks information because:
+  // Get the encrypted value (returns a handle, not plaintext!)
+  function get() public view returns(euint32) {
+    return val;
+  }
+}
+```
+      `
+      }
 * different branches use different gas
-* different branches write different storage
-* reverts vs success reveal condition results
-* even silent conditions leave side effects
+  * different branches write different storage
+    * reverts vs success reveal condition results
+      * even silent conditions leave side effects
 
 An attacker can infer:
 * whether a condition was true
-* whether a user’s balance exceeded a value
-* whether a check failed
-* whether a threshold was crossed
+  * whether a user’s balance exceeded a value
+    * whether a check failed
+      * whether a threshold was crossed
 
-This makes *conditional privacy* impossible under normal Solidity semantics.
+This makes * conditional privacy * impossible under normal Solidity semantics.
 
 ## 1.4 Gas Usage and Timing Leak Secrets
 
 Gas differences reveal which code path executed:
 * expensive vs cheap operations
-* loops with different iterations
-* storage writes vs no writes
-* internal calls
+  * loops with different iterations
+    * storage writes vs no writes
+      * internal calls
 
 Timing leaks occur through:
 * mempool visibility
-* block inclusion delays
-* the time between successive dependent calls
+  * block inclusion delays
+    * the time between successive dependent calls
 
-These leak high-level information about user behavior even when values themselves are absent.
+These leak high - level information about user behavior even when values themselves are absent.
 
 ## 1.5 Transactions Reveal Intent
 
 Plaintext calldata exposes:
 * amounts
-* targets
-* routing parameters
-* internal logic
-* user strategies
+  * targets
+  * routing parameters
+    * internal logic
+      * user strategies
 
 This is what makes MEV extraction possible.
 
@@ -89,9 +101,9 @@ This is what makes MEV extraction possible.
 
 Ethereum’s openness guarantees censorship resistance and verifiability, but it fundamentally prevents:
 * private inputs
-* private logic
-* private state
-* private outputs
+  * private logic
+    * private state
+      * private outputs
 
 To fix this, the ecosystem developed different classes of PETs.
         `
@@ -103,82 +115,82 @@ To fix this, the ecosystem developed different classes of PETs.
         content: `
 # 2. Overview of PETs
 
-Before introducing FHE, developers must understand the broader PET landscape—especially how ZK, MPC, TEEs, and FHE differ in their trust assumptions, capabilities, and trade-offs.
+Before introducing FHE, developers must understand the broader PET landscape—especially how ZK, MPC, TEEs, and FHE differ in their trust assumptions, capabilities, and trade - offs.
 
-## 2.1 Zero-Knowledge Proofs (ZK)
+## 2.1 Zero - Knowledge Proofs(ZK)
 
 ZK proves a statement is true without revealing how or why.
 
-**Capabilities:**
+** Capabilities:**
 * prove constraints were satisfied
-* hide intermediate steps
-* verify off-chain computation cheaply
-* build private transaction systems (Zcash, Aztec)
+  * hide intermediate steps
+    * verify off - chain computation cheaply
+      * build private transaction systems(Zcash, Aztec)
 
-**Limitations:**
+        ** Limitations:**
 * results are usually plaintext once settled
-* circuits restrict general logic
-* proving is computationally heavy
-* generalized private state is complex
+  * circuits restrict general logic
+    * proving is computationally heavy
+      * generalized private state is complex
 
 ZK hides proof of computation, not the values being manipulated during execution.
 
-## 2.2 Multi-Party Computation (MPC)
+## 2.2 Multi - Party Computation(MPC)
 
 MPC splits a secret across participants who jointly compute a function without revealing their shares.
 
-**Capabilities:**
-* shared-key decryption
-* private collaborative computation
-* threshold signing
+** Capabilities:**
+* shared - key decryption
+  * private collaborative computation
+    * threshold signing
 
-**Limitations:**
+      ** Limitations:**
 * coordination overhead
-* requires online participants
-* complex to scale
-* stateful MPC is difficult
+  * requires online participants
+    * complex to scale
+      * stateful MPC is difficult
 
-MPC is excellent for distributed trust, but not ideal for general-purpose smart contract state.
+MPC is excellent for distributed trust, but not ideal for general - purpose smart contract state.
 
-## 2.3 Trusted Execution Environments (TEEs)
+## 2.3 Trusted Execution Environments(TEEs)
 
-TEEs rely on secure hardware enclaves (e.g., SGX) to perform computation privately.
+TEEs rely on secure hardware enclaves(e.g., SGX) to perform computation privately.
 
-**Capabilities:**
+** Capabilities:**
 * fast private compute
-* low overhead
-* good for certain enterprise environments
+  * low overhead
+    * good for certain enterprise environments
 
-**Limitations:**
+      ** Limitations:**
 * centralization
-* side-channel attacks
-* opaque trust dependencies
-* poor decentralization properties
+        * side - channel attacks
+          * opaque trust dependencies
+            * poor decentralization properties
 
-Good for regulated environments; not ideal for trust-minimized blockchains.
+Good for regulated environments; not ideal for trust - minimized blockchains.
 
-## 2.4 Fully Homomorphic Encryption (FHE)
+## 2.4 Fully Homomorphic Encryption(FHE)
 
 FHE allows computation directly on encrypted data without decrypting it.
 
-**Capabilities:**
+** Capabilities:**
 * compute on encrypted inputs
-* maintain encrypted state
-* preserve privacy end-to-end
-* fully general logic (add, multiply, compare, bitwise, etc.)
-* only decrypt when explicitly authorized
+  * maintain encrypted state
+    * preserve privacy end - to - end
+      * fully general logic(add, multiply, compare, bitwise, etc.)
+        * only decrypt when explicitly authorized
 
-**Limitations:**
-* native FHE is too slow and expensive to run on-chain
-* ciphertexts are large
-* operations require specialized compute
+          ** Limitations:**
+* native FHE is too slow and expensive to run on - chain
+  * ciphertexts are large
+    * operations require specialized compute
 
 This is where CoFHE enters.
 
 ### Summary
 
 Each PET solves a different slice of the privacy problem.
-Only FHE supports general-purpose encrypted compute without revealing intermediate or final values.
+Only FHE supports general - purpose encrypted compute without revealing intermediate or final values.
         `
       },
       {
@@ -188,12 +200,12 @@ Only FHE supports general-purpose encrypted compute without revealing intermedia
         content: `
 # 3. Introduction to Fully Homomorphic Encryption
 
-Fully Homomorphic Encryption (FHE) is a cryptographic primitive that allows arbitrary computation on encrypted data.
+Fully Homomorphic Encryption(FHE) is a cryptographic primitive that allows arbitrary computation on encrypted data.
 This is the conceptual core that powers encrypted smart contracts.
 
 ## 3.1 What FHE Actually Does
 
-**Traditional encryption:**
+  ** Traditional encryption:**
 \`Encrypt → [decrypt] → compute → [encrypt]\`
 
 **FHE:**
@@ -243,10 +255,10 @@ This is the only model that allows both:
 No other PET achieves all four simultaneously.
         `
       },
-      {
-        id: 'm1-l4',
-        title: 'FHE Use Cases on Ethereum',
-        type: 'reading',
+{
+  id: 'm1-l4',
+    title: 'FHE Use Cases on Ethereum',
+      type: 'reading',
         content: `
 # 4. FHE Use Cases on Ethereum
 
@@ -323,17 +335,17 @@ FHE supports:
 
 Because the data never becomes plaintext, even when processed by contracts.
         `
-      },
-      {
-        id: 'm1-quiz',
-        title: 'Module 1 Quiz',
-        type: 'quiz',
+},
+{
+  id: 'm1-quiz',
+    title: 'Module 1 Quiz',
+      type: 'quiz',
         content: 'Quiz Content Placeholder'
-      },
-      {
-        id: 'm1-final',
-        title: 'Challenge: Encrypted Hello World',
-        type: 'sandbox',
+},
+{
+  id: 'm1-final',
+    title: 'Challenge: Encrypted Hello World',
+      type: 'sandbox',
         starterCode: `// Challenge: Encrypted Hello World
 // Goal: Deploy a contract that stores an euint32 and allows proving it is encrypted.
 
@@ -353,7 +365,7 @@ contract HiddenValue {
         return "Value is encrypted";
     }
 }`,
-        content: `
+          content: `
 # Challenge: Encrypted Hello World
 
 In this challenge, you will verify that data is truly encrypted.
@@ -374,21 +386,21 @@ contract HiddenValue {
 }
 \`\`\`
         `
-      }
+}
     ]
   },
-  {
-    id: 'module-2',
+{
+  id: 'module-2',
     slug: 'encrypted-types-operations',
-    title: 'Module 2: Encrypted Types & Basic Operations',
-    description: 'Master encrypted integers, booleans, safe inputs, and your first encrypted computation without leaks.',
-    estimatedHours: 4,
-    lessons: [
-      {
-        id: 'm2-l1',
-        title: '2.1 Encrypted Compute Types',
-        type: 'reading',
-        content: `
+      title: 'Module 2: Encrypted Types & Basic Operations',
+        description: 'Master encrypted integers, booleans, safe inputs, and your first encrypted computation without leaks.',
+          estimatedHours: 4,
+            lessons: [
+              {
+                id: 'm2-l1',
+                title: '2.1 Encrypted Compute Types',
+                type: 'reading',
+                content: `
   # 2.1 Encrypted Compute Types
 
   CoFHE provides special Solidity types that represent encrypted values. These types **never hold plaintext**; they are always ciphertexts.
@@ -427,12 +439,12 @@ contract HiddenValue {
 
   \`ebool\` is the result of comparison functions like \`a.eq(b)\`, \`a.gt(b)\`, etc. These return a ciphertext representing true/false — **not a plaintext boolean**.
         `
-      },
-      {
-        id: 'm2-l2',
-        title: '2.2 Input Types',
-        type: 'reading',
-        content: `
+              },
+              {
+                id: 'm2-l2',
+                title: '2.2 Input Types',
+                type: 'reading',
+                content: `
   # 2.2 Input Types
 
   When users send encrypted data to a contract, the data arrives wrapped in **input types**.
@@ -462,12 +474,12 @@ contract HiddenValue {
 
   **Important:** This does not decrypt. It simply transforms a validated input wrapper into the compute type used for FHE operations.
         `
-      },
-      {
-        id: 'm2-l3',
-        title: '2.3 Trivial Encryption',
-        type: 'reading',
-        content: `
+              },
+              {
+                id: 'm2-l3',
+                title: '2.3 Trivial Encryption',
+                type: 'reading',
+                content: `
   # 2.3 Trivial Encryption
 
   Smart contracts often need to combine encrypted values with known constants. Since plaintext cannot interact directly with ciphertext, CoFHE provides **trivial encryption** for literals.
@@ -496,12 +508,12 @@ contract HiddenValue {
 
   This is foundational to constructing encrypted arithmetic.
         `
-      },
-      {
-        id: 'm2-l4',
-        title: '2.4 Encrypted Arithmetic',
-        type: 'reading',
-        content: `
+              },
+              {
+                id: 'm2-l4',
+                title: '2.4 Encrypted Arithmetic',
+                type: 'reading',
+                content: `
   # 2.4 Encrypted Arithmetic
 
   ## Supported arithmetic operations
@@ -541,12 +553,12 @@ contract HiddenValue {
 
   Both are fully supported.
         `
-      },
-      {
-        id: 'm2-l5',
-        title: '2.5 Encrypted Comparisons',
-        type: 'reading',
-        content: `
+              },
+              {
+                id: 'm2-l5',
+                title: '2.5 Encrypted Comparisons',
+                type: 'reading',
+                content: `
   # 2.5 Encrypted Comparisons
 
   Comparisons between encrypted integers produce **encrypted booleans**, not plaintext ones.
@@ -579,12 +591,12 @@ contract HiddenValue {
 
   This is directly mandated by the CoFHE/FHE.sol specification.
         `
-      },
-      {
-        id: 'm2-final',
-        title: '2.6 Challenge — First Encrypted Operation',
-        type: 'sandbox',
-        starterCode: `// Challenge: First Encrypted Operation
+              },
+              {
+                id: 'm2-final',
+                title: '2.6 Challenge — First Encrypted Operation',
+                type: 'sandbox',
+                starterCode: `// Challenge: First Encrypted Operation
 // Goal: Receive encrypted input, double it, and store it.
 
 contract FirstEncryptedOperation {
@@ -608,7 +620,7 @@ contract FirstEncryptedOperation {
         FHE.allowThis(stored);
     }
 }`,
-        content: `
+                content: `
   # 2.6 Challenge — First Encrypted Operation
 
   In this exercise, you will implement your first complete encrypted flow:
@@ -657,21 +669,21 @@ contract FirstEncryptedOperation {
 
   It bridges the conceptual shift from "encrypted math is a thing" to "I can now do it inside a smart contract safely."
         `
-      }
-    ]
-  },
-  {
-    id: 'module-3',
+              }
+            ]
+},
+{
+  id: 'module-3',
     slug: 'cofhe-architecture',
-    title: 'CoFHE Architecture and Data Flow',
-    description: 'Deep dive into the architecture: On-chain components, Off-chain FHEOS, and the lifecycle of an encrypted transaction.',
-    estimatedHours: 3,
-    lessons: [
-      {
-        id: 'm3-l1',
-        title: 'CoFHE Architecture Overview',
-        type: 'reading',
-        content: `
+      title: 'CoFHE Architecture and Data Flow',
+        description: 'Deep dive into the architecture: On-chain components, Off-chain FHEOS, and the lifecycle of an encrypted transaction.',
+          estimatedHours: 3,
+            lessons: [
+              {
+                id: 'm3-l1',
+                title: 'CoFHE Architecture Overview',
+                type: 'reading',
+                content: `
 # CoFHE Architecture
 
 **On-Chain Components:**
@@ -684,12 +696,12 @@ contract FirstEncryptedOperation {
 - **Ciphertext Registry & DA Layer:** Stores the large encrypted blobs.
 - **Threshold Network:** Manages the global decryption key. No single node holds the full key.
         `
-      },
-      {
-        id: 'm3-l2',
-        title: 'Core Data Flows',
-        type: 'reading',
-        content: `
+              },
+              {
+                id: 'm3-l2',
+                title: 'Core Data Flows',
+                type: 'reading',
+                content: `
 # Core Data Flows
 
 1. **Encryption Request Flow**
@@ -709,12 +721,12 @@ contract FirstEncryptedOperation {
    - Client signs an EIP-712 self-permit (\`client.permits.getOrCreateSelfPermit\`).
    - Client calls \`client.decryptForView(handle, type).execute()\` — the Threshold Network reveals the value to the permit holder. Nothing is published on-chain.
         `
-      },
-      {
-        id: 'm3-final',
-        title: 'Challenge: Trace the Transaction',
-        type: 'sandbox',
-        starterCode: `// Challenge: Trace the Transaction
+              },
+              {
+                id: 'm3-final',
+                title: 'Challenge: Trace the Transaction',
+                type: 'sandbox',
+                starterCode: `// Challenge: Trace the Transaction
 // Goal: Visualize the flow of an FHE transaction.
 
 // 1. Client generates keypair.
@@ -732,7 +744,7 @@ contract TraceTransaction {
         FHE.allowThis(result);  // contract must allow itself to use 'result' later
     }
 }`,
-        content: `
+                content: `
 # Challenge: Trace the Transaction
 
 **Goal:**
@@ -745,21 +757,21 @@ Visualize the flow of an FHE transaction.
 
 (Interactive trace visualization would appear here)
         `
-      }
-    ]
-  },
-  {
-    id: 'module-4',
+              }
+            ]
+},
+{
+  id: 'module-4',
     slug: 'mental-models',
-    title: 'Mental Models: Working With Encrypted Data',
-    description: 'Master the mindset shift required for FHE: Oblivious execution, handling async decryption, and avoiding leaks.',
-    estimatedHours: 6,
-    lessons: [
-      {
-        id: 'm4-l1',
-        title: 'The "No If-Else" Reality',
-        type: 'reading',
-        content: `
+      title: 'Mental Models: Working With Encrypted Data',
+        description: 'Master the mindset shift required for FHE: Oblivious execution, handling async decryption, and avoiding leaks.',
+          estimatedHours: 6,
+            lessons: [
+              {
+                id: 'm4-l1',
+                title: 'The "No If-Else" Reality',
+                type: 'reading',
+                content: `
 # The "No If-Else" Reality
 
 In FHE, you cannot branch on encrypted data.
@@ -784,12 +796,12 @@ ebool isAffordable = FHE.lte(amount, balance);
 euint32 newBalance = FHE.select(isAffordable, FHE.sub(balance, amount), balance);
 \`\`\`
         `
-      },
-      {
-        id: 'm4-l2',
-        title: 'Avoiding Information Leaks',
-        type: 'reading',
-        content: `
+              },
+              {
+                id: 'm4-l2',
+                title: 'Avoiding Information Leaks',
+                type: 'reading',
+                content: `
 # Avoiding Information Leaks
 
 **Leak Vectors:**
@@ -803,12 +815,12 @@ euint32 newBalance = FHE.select(isAffordable, FHE.sub(balance, amount), balance)
 
 **When you DO want to reveal:** use the canonical \`FHE.allowPublic\` + off-chain \`decryptForTx\` + on-chain \`FHE.publishDecryptResult\` flow (next lesson). The published plaintext is verified against a Threshold Network signature, so it's tamper-evident.
         `
-      },
-      {
-        id: 'm4-l3',
-        title: 'Async Reveal: allowPublic + publishDecryptResult',
-        type: 'reading',
-        content: `
+              },
+              {
+                id: 'm4-l3',
+                title: 'Async Reveal: allowPublic + publishDecryptResult',
+                type: 'reading',
+                content: `
 # Async Reveal: allowPublic + publishDecryptResult
 
 Decryption is async because the Threshold Network has to sign the plaintext. The canonical flow has **three** moving parts: an on-chain permission grant, an off-chain SDK call that returns a signed plaintext, and a second on-chain call that verifies the signature and records the value.
@@ -856,12 +868,12 @@ The legacy \`FHE.decrypt + FHE.getDecryptResult\` flow accepted plaintext withou
 
 If the value is for one specific user's UI (not a shared on-chain reveal), call \`client.decryptForView(handle, type).withPermit().execute()\` — it reveals locally to the permit holder and never touches the chain.
         `
-      },
-      {
-        id: 'm4-final',
-        title: 'Challenge: Implement Blind Auction',
-        type: 'sandbox',
-        content: `
+              },
+              {
+                id: 'm4-final',
+                title: 'Challenge: Implement Blind Auction',
+                type: 'sandbox',
+                content: `
 # Challenge: Implement Blind Auction
 
 **Goal:**
@@ -880,21 +892,21 @@ function bid(InEuint32 calldata encryptedBid) external {
 }
 \`\`\`
         `
-      }
-    ]
-  },
-  {
-    id: 'module-5',
+              }
+            ]
+},
+{
+  id: 'module-5',
     slug: 'access-control',
-    title: 'Access Control and Encrypted State',
-    description: 'The four ACL verbs, the two decrypt flows, and how to wire a UI to a permissioned contract.',
-    estimatedHours: 4,
-    lessons: [
-      {
-        id: 'm5-l1',
-        title: 'The Four ACL Verbs',
-        type: 'reading',
-        content: `
+      title: 'Access Control and Encrypted State',
+        description: 'The four ACL verbs, the two decrypt flows, and how to wire a UI to a permissioned contract.',
+          estimatedHours: 4,
+            lessons: [
+              {
+                id: 'm5-l1',
+                title: 'The Four ACL Verbs',
+                type: 'reading',
+                content: `
 # The Four ACL Verbs
 
 ACL in CoFHE answers a single question: *who is allowed to ask the Threshold Network to decrypt this ciphertext?* Every encrypted operation — including reveal — checks the caller (or the contract) against this ACL.
@@ -925,12 +937,12 @@ function increment(InEuint32 calldata delta) external {
 
 The ACL system is enforced by the on-chain ACL contract. Calls that violate ACL revert with \`ACLNotAllowed\` — if you see that error in a test, it's almost always a missing \`allowThis\`.
         `
-      },
-      {
-        id: 'm5-l2',
-        title: 'Two Decrypt Flows: View vs Transact',
-        type: 'reading',
-        content: `
+              },
+              {
+                id: 'm5-l2',
+                title: 'Two Decrypt Flows: View vs Transact',
+                type: 'reading',
+                content: `
 # Two Decrypt Flows
 
 CoFHE offers two distinct ways to reveal an encrypted value off-chain. Picking the wrong one wastes a permit signature or a gas-paying transaction.
@@ -974,12 +986,12 @@ Pairing rule: the contract must have called \`FHE.allowPublic(handle)\` first. A
 | Two contracts in the same tx need access? | \`allowTransient\` |
 | Contract needs to use the handle in a later tx? | \`allowThis\` (always, regardless of who else has access) |
         `
-      },
-      {
-        id: 'm5-final',
-        title: 'Challenge: Reveal a Voting Result',
-        type: 'sandbox',
-        starterCode: `// Challenge: Wire up the canonical public reveal flow.
+              },
+              {
+                id: 'm5-final',
+                title: 'Challenge: Reveal a Voting Result',
+                type: 'sandbox',
+                starterCode: `// Challenge: Wire up the canonical public reveal flow.
 // Pattern: allowPublic on-chain -> decryptForTx off-chain -> publishDecryptResult on-chain.
 
 contract PrivateVoting {
@@ -1011,7 +1023,7 @@ contract PrivateVoting {
         return (yv, nv, yr && nr);
     }
 }`,
-        content: `
+                content: `
 # Challenge: Reveal a Voting Result
 
 **Goal:** publish the result of an encrypted yes/no vote using the canonical three-step flow.
@@ -1047,21 +1059,21 @@ const [yes, no, ready] = await voting.read.getResults();
 * **Verification is on-chain:** \`publishDecryptResult\` rejects bogus plaintexts because the Threshold Network signature is verified inside FHE.sol — observers can trust the published number.
 * **Confidentiality ≠ anonymity:** the \`hasVoted\` mapping is plaintext by design (to prevent double-voting). Vote *values* are confidential; vote *participation* is public. That's a deliberate trade-off, not a bug.
         `
-      }
-    ]
-  },
-  {
-    id: 'module-6',
+              }
+            ]
+},
+{
+  id: 'module-6',
     slug: 'putting-it-together',
-    title: 'Putting It All Together',
-    description: 'Capstone module. Final checklists and building a complete DApp.',
-    estimatedHours: 2,
-    lessons: [
-      {
-        id: 'm6-l1',
-        title: 'FHE-Safe Design Checklist',
-        type: 'reading',
-        content: `
+      title: 'Putting It All Together',
+        description: 'Capstone module. Final checklists and building a complete DApp.',
+          estimatedHours: 2,
+            lessons: [
+              {
+                id: 'm6-l1',
+                title: 'FHE-Safe Design Checklist',
+                type: 'reading',
+                content: `
 # FHE-Safe Design Checklist
 
 - [ ] **No Branching on Secret Data:** Used \`FHE.select\` instead of \`if/else\`.
@@ -1072,12 +1084,12 @@ const [yes, no, ready] = await voting.read.getResults();
 - [ ] **Reveal Flow:** Used \`allowPublic\` + \`decryptForTx\` + \`publishDecryptResult\` for verifiable on-chain reveals; \`decryptForView\` + permit for UI-only reveals.
 - [ ] **Type Safety:** Input types (\`InEuintX\`) are never stored in state.
         `
-      },
-      {
-        id: 'm6-final',
-        title: 'Capstone Challenge: The Hidden Voting Booth',
-        type: 'sandbox',
-        content: `
+              },
+              {
+                id: 'm6-final',
+                title: 'Capstone Challenge: The Hidden Voting Booth',
+                type: 'sandbox',
+                content: `
 # Capstone Challenge: The Hidden Voting Booth
 
 **Goal:**
@@ -1088,7 +1100,7 @@ Build a voting contract where:
 
 Ready to build?
         `
-      }
-    ]
-  }
+              }
+            ]
+}
 ];

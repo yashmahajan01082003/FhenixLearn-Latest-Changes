@@ -59,7 +59,8 @@ export default function ChallengeLayout({
     onNext,
     isCompleted,
     initialCode,
-    isLastLesson = false
+    isLastLesson = false,
+    allowRerun = false
 }) {
     const navigate = useNavigate();
     const [code, setCode] = useState(initialCode || '// Write your code here...');
@@ -80,6 +81,15 @@ export default function ChallengeLayout({
 
         // Small delay for UX feel
         setTimeout(() => {
+            // Prevent validating if the user hasn't changed the starter code
+            if (initialCode && code.trim() === (initialCode || '').trim()) {
+                setStatus('error');
+                setLogs([
+                    { type: 'info', message: 'Validating your code...' },
+                    { type: 'error', message: 'Please modify the starter code before checking. Make at least one substantive change.' },
+                ]);
+                return;
+            }
             const requiredPatterns = lesson.requiredPatterns || [];
             const result = validateCode(code, requiredPatterns);
 
@@ -193,6 +203,25 @@ export default function ChallengeLayout({
                                     >
                                         {lesson.content}
                                     </ReactMarkdown>
+                                    {lesson.requiredPatterns && Array.isArray(lesson.requiredPatterns) && lesson.requiredPatterns.length > 0 && (
+                                        <div className="mt-6 rounded-3xl border border-[#0AD9DC]/20 bg-[#0AD9DC]/5 p-4 text-slate-200">
+                                            <p className="text-sm font-semibold text-white mb-3">What to complete</p>
+                                            <p className="text-sm leading-6 mb-3">
+                                                This challenge requires active code changes before you can continue. Fix the missing pieces below and click <strong>CHECK CODE</strong>.
+                                            </p>
+                                            <ul className="list-disc list-inside space-y-2 text-slate-200 text-sm">
+                                                {lesson.requiredPatterns.map((pattern, index) => (
+                                                    <li key={index}>{pattern}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                    {lesson.hint && (
+                                        <div className="mt-6 rounded-3xl border border-[#0AD9DC]/20 bg-[#0AD9DC]/5 p-4 text-slate-200">
+                                            <p className="text-sm font-semibold text-white mb-2">Hint</p>
+                                            <p className="text-sm leading-6">{lesson.hint}</p>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -230,10 +259,41 @@ export default function ChallengeLayout({
                                     <CodeEditor
                                         code={code}
                                         onChange={(val) => setCode(val)}
-                                        language="solidity"
+                                        language={lesson.editorLanguage || 'solidity'}
                                     />
                                 </div>
                             </Panel>
+
+                    <PanelResizeHandle className="w-1 bg-transparent hover:bg-[#0AD9DC]/50 transition-colors flex items-center justify-center group focus:outline-none z-10 -ml-0.5" />
+
+                    {/* Right-most Panel: Solution (pasteable) */}
+                    <Panel defaultSize={20} minSize={12} collapsible={true} collapsedSize={0} className="bg-[#011623]/40 border-l border-white/5 p-3">
+                        <div className="flex flex-col h-full">
+                            <div className="flex items-center justify-between mb-2">
+                                <h3 className="text-sm font-semibold text-slate-200">Solution (pasteable)</h3>
+                                <div className="flex items-center gap-2">
+                                    <Button size="xs" onClick={() => {
+                                        const sol = lesson.solutionCode || lesson.solution || '';
+                                        if (!sol) return;
+                                        navigator.clipboard.writeText(sol);
+                                    }}>
+                                        Copy
+                                    </Button>
+                                    <Button size="xs" onClick={() => {
+                                        const sol = lesson.solutionCode || lesson.solution || '';
+                                        if (!sol) return;
+                                        setCode(sol);
+                                    }}>
+                                        Paste into editor
+                                    </Button>
+                                </div>
+                            </div>
+
+                            <div className="flex-1 overflow-auto bg-[#000B11] border border-white/5 rounded-lg p-3 text-xs text-slate-200 font-mono">
+                                <pre className="whitespace-pre-wrap">{lesson.solutionCode || lesson.solution || '// No solution provided for this lesson.'}</pre>
+                            </div>
+                        </div>
+                    </Panel>
 
                             <PanelResizeHandle className="h-1 bg-transparent hover:bg-[#0AD9DC]/50 transition-colors flex items-center justify-center group focus:outline-none z-10 -mt-0.5">
                                 <div className="h-0.5 w-12 bg-white/10 group-hover:bg-[#0AD9DC] rounded-full transition-all duration-300 shadow-[0_0_10px_rgba(10,217,220,0)] group-hover:shadow-[0_0_10px_rgba(10,217,220,0.5)]" />
@@ -249,6 +309,7 @@ export default function ChallengeLayout({
                                     onNext={onNext}
                                     isLastLesson={isLastLesson}
                                     isCompleted={isCompleted}
+                                    allowRerun={allowRerun}
                                 />
                             </Panel>
 

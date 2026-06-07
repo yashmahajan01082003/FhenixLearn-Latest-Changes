@@ -1,6 +1,10 @@
 ---
 title: "Challenge: Fix This Code"
 type: "reading"
+quizQuestion: "Which fix correctly replaces branching on encrypted conditions in CoFHE code?"
+quizOptions: "Use `FHE.select(match, trueCase, falseCase)`|Use `if (FHE.eq(...))` plain Solidity branching|Use `require(match)` before assignment|Use `assert(match)`"
+quizCorrectIndex: "0"
+quizHint: "Encrypted booleans must be resolved with `FHE.select`, not native Solidity branching."
 ---
 
 # Challenge: Fix This Code

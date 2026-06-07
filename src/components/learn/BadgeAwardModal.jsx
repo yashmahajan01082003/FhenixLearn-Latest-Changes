@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Award, X, Check, Loader2 } from 'lucide-react';
+import { Award, X, Check, Loader2, Share2, Twitter, Linkedin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Confetti from 'react-confetti';
 import { useWindowSize } from 'react-use';
@@ -24,6 +24,7 @@ export default function BadgeAwardModal({ isOpen, onClose, badge }) {
     const [txHash, setTxHash] = useState(null);
     const [badgeContractAddress, setBadgeContractAddress] = useState(badgeAddressFromEnv);
     const [loadingAddress, setLoadingAddress] = useState(!badgeAddressFromEnv);
+    const [showShareOptions, setShowShareOptions] = useState(false);
 
     // Load contract address from backend
     useEffect(() => {
@@ -58,6 +59,7 @@ export default function BadgeAwardModal({ isOpen, onClose, badge }) {
             setMintSuccess(false);
             setMintError(null);
             setTxHash(null);
+            setShowShareOptions(false);
         }
     }, [isOpen, badge?.id]);
 
@@ -66,13 +68,36 @@ export default function BadgeAwardModal({ isOpen, onClose, badge }) {
 
     if (!isOpen || !badge) return null;
 
+    const shareToTwitter = () => {
+        const badgeText = badge.special
+            ? `🎉 Just unlocked the completion badge for Fhenix Learn! I've mastered all CoFHE modules! 🚀\n\n#FhenixLearn #FHE #FullyHomomorphicEncryption #Web3`
+            : `🏆 Just minted my "${badge.name}" achievement on Fhenix Learn! Mastering homomorphic encryption one step at a time 🚀\n\n#FhenixLearn #FHE #FullyHomomorphicEncryption #Web3`;
+
+        const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(badgeText)}${txHash ? `&url=${encodeURIComponent(`https://sepolia.arbiscan.io/tx/${txHash}`)}` : ''}`;
+        window.open(twitterUrl, '_blank', 'width=550,height=420');
+    };
+
+    const shareToLinkedIn = () => {
+        const badgeText = badge.special
+            ? `I've successfully completed all Fhenix Learn modules and unlocked the CoFHE Mastery Badge! Excited to deepen my expertise in fully homomorphic encryption and privacy-preserving smart contracts. #FHE #FullyHomomorphicEncryption #Web3 #Blockchain`
+            : `I just earned the "${badge.name}" badge on Fhenix Learn! Progressing through my homomorphic encryption learning journey. #FHE #FullyHomomorphicEncryption #Web3`;
+
+        const linkedInUrl = `https://www.linkedin.com/feed/?feedUpdate=urn%3Ali%3Aactivity%3A${encodeURIComponent(badgeText)}`;
+        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://fhenix-learn.vercel.app')}`, '_blank');
+    };
+
+    const copyToClipboard = () => {
+        const text = `I just earned the "${badge.name}" badge on Fhenix Learn! ${txHash ? `Check it out: https://sepolia.arbiscan.io/tx/${txHash}` : 'Master FHE at https://fhenix-learn.vercel.app'}`;
+        navigator.clipboard.writeText(text);
+    };
+
     const isSpecial = badge.special === true;
     const confettiCount = isSpecial ? 1000 : 500;
     const badgeSize = isSpecial ? 'w-40 h-40' : 'w-32 h-32';
     const iconSize = isSpecial ? 'w-20 h-20' : 'w-16 h-16';
 
     // Calculate progress
-    const totalModules = 6;
+    const totalModules = 5;
     const completedModules = progress?.completed_modules?.length || 0;
     const progressPercent = Math.round((completedModules / totalModules) * 100);
 
@@ -451,12 +476,64 @@ export default function BadgeAwardModal({ isOpen, onClose, badge }) {
                                     </Button>
                                 </>
                             ) : (
-                                <Button
-                                    onClick={onClose}
-                                    className="flex-1 bg-[#0AD9DC] hover:bg-[#0AD9DC]/90 text-[#011623] font-bold h-12 rounded-xl"
-                                >
-                                    Awesome!
-                                </Button>
+                                <>
+                                    <motion.div
+                                        initial={{ opacity: 0, scale: 0.9 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ delay: 0.8 }}
+                                        className="w-full"
+                                    >
+                                        {showShareOptions ? (
+                                            <div className="flex flex-col gap-2 w-full">
+                                                <Button
+                                                    onClick={shareToTwitter}
+                                                    className="w-full bg-black hover:bg-slate-800 text-white h-10 rounded-lg font-semibold flex items-center justify-center gap-2 border border-white/10"
+                                                >
+                                                    <Twitter className="w-4 h-4" />
+                                                    Share on X
+                                                </Button>
+                                                <Button
+                                                    onClick={shareToLinkedIn}
+                                                    className="w-full bg-blue-600 hover:bg-blue-700 text-white h-10 rounded-lg font-semibold flex items-center justify-center gap-2"
+                                                >
+                                                    <Linkedin className="w-4 h-4" />
+                                                    Share on LinkedIn
+                                                </Button>
+                                                <Button
+                                                    onClick={copyToClipboard}
+                                                    className="w-full bg-[#0AD9DC]/15 border-[#0AD9DC]/60 border text-[#0AD9DC] h-10 rounded-lg font-semibold hover:bg-[#0AD9DC]/25 transition-all"
+                                                >
+                                                    📋 Copy to Clipboard
+                                                </Button>
+                                                <Button
+                                                    onClick={() => {
+                                                        setShowShareOptions(false);
+                                                        onClose();
+                                                    }}
+                                                    className="w-full bg-[#0AD9DC] hover:bg-[#0AD9DC]/90 text-[#011623] font-bold h-10 rounded-lg"
+                                                >
+                                                    Done
+                                                </Button>
+                                            </div>
+                                        ) : (
+                                            <div className="flex gap-2 w-full">
+                                                <Button
+                                                    onClick={() => setShowShareOptions(true)}
+                                                    className="flex-1 bg-gradient-to-r from-[#0AD9DC] to-blue-500 hover:from-[#0AD9DC]/90 hover:to-blue-500/90 text-[#011623] font-bold h-12 rounded-xl flex items-center justify-center gap-2"
+                                                >
+                                                    <Share2 className="w-4 h-4" />
+                                                    Share Achievement
+                                                </Button>
+                                                <Button
+                                                    onClick={onClose}
+                                                    className="flex-1 bg-[#0AD9DC] hover:bg-[#0AD9DC]/90 text-[#011623] font-bold h-12 rounded-xl"
+                                                >
+                                                    Awesome!
+                                                </Button>
+                                            </div>
+                                        )}
+                                    </motion.div>
+                                </>
                             )}
                         </motion.div>
 

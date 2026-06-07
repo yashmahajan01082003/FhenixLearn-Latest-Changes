@@ -1,15 +1,45 @@
 ---
 title: "Challenge: Fix This React Code"
-type: "reading"
+type: "sandbox"
+requiredPatterns: "client.connect, publicClient.readContract, decryptForView, client.permits.getOrCreateSelfPermit"
+editorLanguage: "ts"
+hint: "Ensure you connect the client and create/select a permit before calling decryptForView."
+successMessage: "Great — the client flow now correctly reads encrypted state and decrypts for view with a permit."
 ---
 
 # Challenge: Fix This Client Code
 
-**Type:** Fix this code
+**Type:** Fix this code (React/Client)
 
-The SDK flow below has issues. Identify and fix them.
+Below is a minimal client flow used in a React app. Edit the starter code to connect the CoFHE client, ensure a permit exists, and call the decrypt API correctly.
 
 ```ts
+// Starter React client snippet
+import { FheTypes } from "@cofhe/sdk";
+
+// TODO: ensure the cofhe client is connected with publicClient and walletClient
+
+// Read encrypted handle from contract
+const ctHash = await publicClient.readContract({ address, abi, functionName: "getBalance", args: [account] });
+
+// TODO: ensure a permit exists before decryptForView
+const balance = await client.decryptForView(ctHash, FheTypes.Uint32).execute();
+console.log(balance);
+```
+
+---
+
+**Expected fixes:**
+
+1. **Permit handling:** `await client.permits.getOrCreateSelfPermit()` before `decryptForView`.
+2. **Connect first:** `await client.connect(publicClient, walletClient)` before using the client.
+3. **Handle async states** in UI (loading, error) when decrypting.
+
+## Implementation Hint
+
+```ts
+import { FheTypes } from "@cofhe/sdk";
+
 await client.connect(publicClient, walletClient);
 
 const ctHash = await publicClient.readContract({
@@ -19,26 +49,8 @@ const ctHash = await publicClient.readContract({
   args: [account],
 });
 
+await client.permits.getOrCreateSelfPermit();
+
 const balance = await client.decryptForView(ctHash, FheTypes.Uint32).execute();
 console.log(balance);
 ```
-
----
-
-**Expected fixes:**
-
-1. **Permit handling:** Ensure a permit exists before `decryptForView`:
-   ```ts
-   await client.permits.getOrCreateSelfPermit();
-   ```
-
-2. **Type handling:** Make sure `ctHash` and `utype` are correct for the encrypted return value:
-   ```ts
-   const balance = await client
-     .decryptForView(ctHash, FheTypes.Uint32)
-     .execute();
-   ```
-
-3. **State handling:** In app code, treat read/decrypt as async phases and show proper loading/error states.
-
-**You should now be able to:** create config and client and connect; encrypt inputs and use decrypt (`decryptForView`/`decryptForTx`) with permits; and fix common client/permit/loading issues.

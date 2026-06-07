@@ -6,6 +6,7 @@ import Leaderboard from './pages/Leaderboard';
 import EncryptionPlayground from './pages/EncryptionPlayground';
 import BranchingSimulator from './pages/BranchingSimulator';
 import LeakDetector from './pages/LeakDetector';
+import ClaudeGuide from './pages/ClaudeGuide';
 import __Layout from './Layout.jsx';
 
 
@@ -17,6 +18,7 @@ export const PAGES = {
     "encryption-playground": EncryptionPlayground,
     "branching-simulator": BranchingSimulator,
     "leak-detector": LeakDetector,
+    "claude-guide": ClaudeGuide,
 }
 
 export const pagesConfig = {

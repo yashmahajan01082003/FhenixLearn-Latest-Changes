@@ -3,7 +3,7 @@ import { Terminal as TerminalIcon, Play, CheckCircle, Loader2, Command, ArrowRig
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function Terminal({ logs, isRunning, onRun, status, onNext, isLastLesson = false, isCompleted = false }) {
+export default function Terminal({ logs, isRunning, onRun, status, onNext, isLastLesson = false, isCompleted = false, allowRerun = false }) {
     const scrollRef = useRef(null);
 
     // Auto-scroll to bottom
@@ -34,8 +34,8 @@ export default function Terminal({ logs, isRunning, onRun, status, onNext, isLas
                         {status === 'error' && <span className="text-[10px] text-red-500 font-bold">FAILED</span>}
                     </div>
 
-                    {/* Run / Retry button */}
-                    {!showContinue && (
+                    {/* Run / Retry button (allow rerun for specific modules) */}
+                    {(!showContinue || allowRerun) && (
                         <Button
                             size="sm"
                             onClick={onRun}
@@ -100,6 +100,13 @@ export default function Terminal({ logs, isRunning, onRun, status, onNext, isLas
                     <div className="h-full flex flex-col items-center justify-center text-slate-700 space-y-2 opacity-50">
                         <Command className="w-8 h-8 opacity-20" />
                         <p className="text-xs italic">Write your code above, then click CHECK CODE to validate.</p>
+                    </div>
+                )}
+
+                {!showContinue && status !== 'running' && (
+                    <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 text-slate-300 text-sm">
+                        <p className="font-semibold text-white mb-1">Active code check</p>
+                        <p>Make an edit to the starter contract, then click <strong>CHECK CODE</strong>. You will need a passing validation before the lesson unlocks.</p>
                     </div>
                 )}
 

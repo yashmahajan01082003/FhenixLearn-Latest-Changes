@@ -1,6 +1,10 @@
 ---
 title: "Async Decryption Model"
 type: "reading"
+checkpointQuestion: "When should you use decryptForView vs decryptForTx?"
+checkpointOptions: "decryptForView for publish/verify, decryptForTx for UI display|decryptForView for UI-only display, decryptForTx for on-chain publish/verify|They are identical and interchangeable|Use decryptForView for all cases"
+checkpointCorrectIndex: "1"
+checkpointHint: "The lesson states: 'Use decryptForView(ctHash, utype) when the plaintext is only needed in the UI and no on-chain publish/verify is required.'"
 ---
 
 # Async Decryption Model

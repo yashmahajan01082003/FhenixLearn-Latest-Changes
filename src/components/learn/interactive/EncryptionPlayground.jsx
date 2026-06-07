@@ -104,7 +104,7 @@ export default function EncryptionPlayground() {
     };
 
     const addOperation = () => {
-        if (!encryptedValue) return;
+        if (!encryptedValue || !opValue || isNaN(Number(opValue))) return;
 
         const newOp = {
             id: Date.now(),
@@ -115,6 +115,8 @@ export default function EncryptionPlayground() {
 
         setOperations([...operations, newOp]);
     };
+
+    const canApplyOperation = Boolean(encryptedValue && opValue && !isNaN(Number(opValue)));
 
     const generateCodePreview = () => {
         if (!encryptedValue) return '// Waiting for input...';
@@ -300,7 +302,15 @@ export default function EncryptionPlayground() {
                                             onChange={(e) => setOpValue(e.target.value)}
                                             className="w-24 bg-black/20 border-white/10 text-white font-mono text-center"
                                         />
-                                        <Button onClick={addOperation} className="bg-white/10 hover:bg-white/20 text-black">
+                                        <Button
+                                            type="button"
+                                            onClick={addOperation}
+                                            disabled={!canApplyOperation}
+                                            className={`font-bold text-sm ${canApplyOperation
+                                                ? 'bg-[#0AD9DC] hover:bg-[#0AD9DC]/90 text-[#011623] shadow-[0_0_10px_rgba(10,217,220,0.2)]'
+                                                : 'bg-slate-700 text-slate-400 cursor-not-allowed'
+                                                }`}
+                                        >
                                             Apply
                                         </Button>
                                     </div>

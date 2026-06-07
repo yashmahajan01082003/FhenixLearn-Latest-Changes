@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, Info, CheckCircle, Terminal, Copy, Target } from 'lucide-react';
+import { AlertCircle, Info, CheckCircle, Terminal, Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -79,7 +79,6 @@ export const CyberCode = ({ node, inline, className, children, ...props }) => {
             <div className="relative rounded-lg overflow-hidden my-6 border border-white/10 bg-[#000B11] group">
                 <div className="flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/5">
                     <span className="text-xs font-mono text-slate-400 uppercase">{match[1]}</span>
-                    <Copy className="w-3 h-3 text-slate-500 cursor-pointer hover:text-white transition-colors" />
                 </div>
                 <div className="text-sm">
                     <SyntaxHighlighter

@@ -1,6 +1,10 @@
 ---
 title: "Contract-Side Async Decrypt"
 type: "reading"
+checkpointQuestion: "What is the correct order for the async decrypt-and-publish pattern?"
+checkpointOptions: "Decrypt on-chain, publish off-chain|Grant ACL on-chain, decrypt off-chain with permit, publish/verify on-chain|Publish immediately, decrypt later|Verify decrypt, then grant ACL"
+checkpointCorrectIndex: "1"
+checkpointHint: "The lesson shows: Step 1 is 'Grant permissions (on-chain)', Step 2 is 'Decrypt off-chain (client)', Step 3 is 'Publish or verify (on-chain)'."
 ---
 
 # Contract-Side Async Decrypt

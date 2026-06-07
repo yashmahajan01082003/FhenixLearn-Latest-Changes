@@ -1,6 +1,10 @@
 ---
 title: "Decrypt and Permits"
 type: "reading"
+checkpointQuestion: "When should you use decryptForView instead of decryptForTx?"
+checkpointOptions: "When you want to publish the result on-chain|When you only need to display plaintext in the UI and don't intend to verify on-chain|When the contract requires ACL verification|When the ciphertext handle is public"
+checkpointCorrectIndex: "1"
+checkpointHint: "The lesson explicitly states: 'For UI-only reads, always prefer decryptForView — do not use decryptForTx if you don't intend to publish/verify on-chain.'"
 ---
 
 # Decrypt and Permits

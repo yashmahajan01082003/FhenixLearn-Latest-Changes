@@ -179,9 +179,20 @@ export default function Lesson() {
   // Local UI State
   const [isCompleted, setIsCompleted] = useState(false);
   const [quizAnswer, setQuizAnswer] = useState(null);
+  const [quizResult, setQuizResult] = useState(null);
+  const [checkpointAnswer, setCheckpointAnswer] = useState(null);
+  const [checkpointResult, setCheckpointResult] = useState(null);
   const [showCelebration, setShowCelebration] = useState(false);
   const [earnedXP, setEarnedXP] = useState(0);
   const [earnedBadge, setEarnedBadge] = useState(null);
+
+  // Reset transient form state when moving between lessons
+  useEffect(() => {
+    setQuizAnswer(null);
+    setQuizResult(null);
+    setCheckpointAnswer(null);
+    setCheckpointResult(null);
+  }, [currentLesson?.id]);
 
   // Sync with progress and handle locks
   useEffect(() => {
@@ -210,10 +221,56 @@ export default function Lesson() {
 
       if (isModuleLocked || isLessonLocked) {
         console.warn("Locked content accessed, redirecting.", { isModuleLocked, isLessonLocked });
-        // navigate(createPageUrl('Learn')); // Temporarily disabled for testing
+        if (isModuleLocked) {
+          navigate(createPageUrl('Learn'));
+        } else if (prevLesson) {
+          navigate(createLessonUrl(currentModule, prevLesson));
+        } else {
+          navigate(createLessonUrl(currentModule, currentModule.lessons[0]));
+        }
       }
     }
   }, [currentModule, currentLesson, progress, loading, navigate]);
+
+  const checkpoint = currentLesson?.checkpointQuestion ? {
+    question: currentLesson.checkpointQuestion,
+    options: String(currentLesson.checkpointOptions || '').split('|').map(opt => opt.trim()).filter(Boolean),
+    correctIndex: Number(currentLesson.checkpointCorrectIndex || 0),
+    hint: currentLesson.checkpointHint
+  } : null;
+
+  const quiz = currentLesson?.quizQuestion ? {
+    question: currentLesson.quizQuestion,
+    options: String(currentLesson.quizOptions || '').split('|').map(opt => opt.trim()).filter(Boolean),
+    correctIndex: Number(currentLesson.quizCorrectIndex || 0),
+    hint: currentLesson.quizHint
+  } : null;
+
+  const checkpointPassed = checkpoint && checkpoint.correctIndex === checkpointAnswer;
+
+  const handleCheckpointSubmit = async () => {
+    if (!checkpoint || checkpointAnswer === null) return;
+    if (checkpoint.correctIndex === checkpointAnswer) {
+      setCheckpointResult({ type: 'success', text: 'Correct! Great recall — you can continue now.' });
+      if (!isCompleted) {
+        await handleComplete();
+      }
+    } else {
+      setCheckpointResult({ type: 'error', text: 'Not quite — review the key point and try again.' });
+    }
+  };
+
+  const handleQuizSubmit = async () => {
+    if (!quiz || quizAnswer === null) return;
+    if (quiz.correctIndex === quizAnswer) {
+      setQuizResult({ type: 'success', text: 'Nice work — your answer is correct!' });
+      if (!isCompleted) {
+        await handleComplete();
+      }
+    } else {
+      setQuizResult({ type: 'error', text: 'Incorrect. Re-read the summary and try the right option.' });
+    }
+  };
 
   const handleComplete = async () => {
     console.log("handleComplete invoked!", { user, hasProgress: !!progress, progress });
@@ -420,6 +477,52 @@ export default function Lesson() {
             </div>
           )}
 
+          {checkpoint && currentLesson.type !== 'quiz' && (
+            <div className="max-w-2xl mx-auto mt-12 bg-[#022031] border border-white/10 rounded-3xl p-8">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-11 h-11 rounded-2xl bg-[#0AD9DC]/15 flex items-center justify-center text-[#0AD9DC]">
+                  <HelpCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-sm uppercase tracking-[0.24em] text-[#0AD9DC] font-semibold">Quick Review</p>
+                  <h3 className="text-xl text-white font-bold">Knowledge Check</h3>
+                </div>
+              </div>
+              <p className="text-slate-200 font-semibold mb-6">{checkpoint.question}</p>
+              <div className="space-y-4">
+                {checkpoint.options.map((opt, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setCheckpointAnswer(i)}
+                    className={`w-full p-4 rounded-2xl text-left transition-all border ${checkpointAnswer === i
+                      ? 'bg-[#0AD9DC]/20 border-[#0AD9DC] text-white'
+                      : 'bg-white/5 border-white/5 text-slate-300 hover:bg-white/10'
+                      }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+              {checkpoint.hint && (
+                <div className="mt-6 rounded-2xl border border-[#0AD9DC]/20 bg-[#0AD9DC]/5 p-4 text-slate-200">
+                  <strong className="text-white">Hint:</strong> {checkpoint.hint}
+                </div>
+              )}
+              {checkpointResult && (
+                <div className={`mt-6 rounded-2xl p-4 text-sm ${checkpointResult.type === 'success' ? 'bg-green-500/10 border border-green-500/20 text-green-200' : 'bg-rose-500/10 border border-rose-500/20 text-rose-200'}`}>
+                  {checkpointResult.text}
+                </div>
+              )}
+              <Button
+                className="w-full mt-8 bg-[#0AD9DC] hover:bg-[#0AD9DC]/90 text-[#011623] font-bold"
+                onClick={handleCheckpointSubmit}
+                disabled={checkpointAnswer === null}
+              >
+                Submit Answer
+              </Button>
+            </div>
+          )}
+
           {currentLesson.type === 'sandbox' && (
             <div className="fixed inset-0 z-50 bg-[#011623]">
               <ChallengeLayout
@@ -429,11 +532,12 @@ export default function Lesson() {
                 onComplete={handleComplete}
                 onNext={handleNext}
                 isLastLesson={currentLessonIndex === currentModule.lessons.length - 1}
+                allowRerun={currentLesson && currentLesson.type === 'sandbox'}
               />
             </div>
           )}
 
-          {currentLesson.type === 'quiz' && (
+          {quiz && currentLesson.type !== 'sandbox' && (
             <div className="max-w-2xl mx-auto mt-10 bg-[#022031] border border-white/10 rounded-2xl p-8">
               <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[#0AD9DC]/20 text-[#0AD9DC] mb-6 mx-auto">
                 <HelpCircle className="w-6 h-6" />
@@ -441,8 +545,9 @@ export default function Lesson() {
               <h2 className="text-2xl font-bold text-white text-center mb-2">Knowledge Check</h2>
               <p className="text-slate-400 text-center mb-8">Verify your understanding of {currentModule.title}</p>
 
+              <div className="mb-6 text-slate-200 text-lg font-semibold">{quiz.question}</div>
               <div className="space-y-4">
-                {['FHE allows computing on encrypted data', 'FHE encrypts the blockchain itself', 'FHE is just for private payments'].map((opt, i) => (
+                {quiz.options.map((opt, i) => (
                   <button
                     key={i}
                     onClick={() => setQuizAnswer(i)}
@@ -456,12 +561,20 @@ export default function Lesson() {
                 ))}
               </div>
 
+              {quiz.hint && (
+                <div className="mt-4 rounded-2xl border border-[#0AD9DC]/20 bg-[#0AD9DC]/5 p-4 text-slate-200">
+                  <strong className="text-white">Hint:</strong> {quiz.hint}
+                </div>
+              )}
+              {quizResult && (
+                <div className={`mt-4 rounded-2xl p-4 text-sm ${quizResult.type === 'success' ? 'bg-green-500/10 border border-green-500/20 text-green-200' : 'bg-rose-500/10 border border-rose-500/20 text-rose-200'}`}>
+                  {quizResult.text}
+                </div>
+              )}
+
               <Button
                 className="w-full mt-8 bg-[#0AD9DC] hover:bg-[#0AD9DC]/90 text-[#011623] font-bold"
-                onClick={() => {
-                  setIsCompleted(true);
-                  handleComplete();
-                }}
+                onClick={handleQuizSubmit}
                 disabled={quizAnswer === null}
               >
                 Submit Answer
@@ -520,9 +633,15 @@ export default function Lesson() {
                       onClick={handleComplete}
                       size="lg"
                       className="bg-transparent border border-[#0AD9DC] text-[#0AD9DC] hover:bg-[#0AD9DC]/10 font-bold px-8"
+                      disabled={checkpoint && !checkpointPassed}
                     >
-                      <CheckCircle className="w-4 h-4 mr-2" /> Mark as Complete
+                      <CheckCircle className="w-4 h-4 mr-2" /> {checkpoint ? 'Complete after checkpoint' : 'Mark as Complete'}
                     </Button>
+                    {checkpoint && !checkpointPassed && (
+                      <p className="mt-2 text-sm text-amber-200">
+                        Answer the quick review question above to unlock progression.
+                      </p>
+                    )}
                   </motion.div>
                 ) : (
                   <motion.div

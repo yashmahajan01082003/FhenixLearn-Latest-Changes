@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl, createLessonUrl } from '@/utils';
 import FhenixLearnLogo from '../brand/FhenixLearnLogo';
@@ -19,7 +19,8 @@ import {
   Lock,
   CheckCircle,
   LogOut,
-  Terminal
+  Terminal,
+  HelpCircle
 } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -30,6 +31,7 @@ export default function AppShell({ children, user, userProgress }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [expandedModules, setExpandedModules] = useState({});
+  const mainRef = useRef(null);
 
   const CURRICULUM = loadCurriculum() || [];
 
@@ -64,6 +66,12 @@ export default function AppShell({ children, user, userProgress }) {
   const toggleModule = (slug) => {
     setExpandedModules(prev => ({ ...prev, [slug]: !prev[slug] }));
   };
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     await logout();
@@ -196,12 +204,28 @@ export default function AppShell({ children, user, userProgress }) {
                             className="overflow-hidden"
                           >
                             <div className="ml-7 mt-1 space-y-1 border-l border-white/5 pl-3">
-                              {module.lessons?.map((lesson) => {
+                              {module.lessons?.map((lesson, lessonIndex) => {
                                 const isLessonCompleted = userProgress?.completed_lessons?.includes(lesson.id);
+                                const previousLesson = lessonIndex > 0 ? module.lessons[lessonIndex - 1] : null;
+                                const isLessonLocked = lessonIndex > 0 && previousLesson && !userProgress?.completed_lessons?.includes(previousLesson.id) && !isLessonCompleted;
                                 const lessonUrl = createLessonUrl(module, lesson);
                                 const isLessonActive = location.pathname === lessonUrl;
 
-                                return (
+                                return isLessonLocked ? (
+                                  <div
+                                    key={lesson.id}
+                                    className="block px-2 py-1.5 rounded text-xs transition-all text-slate-600 bg-white/5 opacity-70 cursor-not-allowed"
+                                  >
+                                    <div className="flex items-start gap-2">
+                                      <span className="flex-none flex h-4 w-4 items-center justify-center text-slate-400">
+                                        <Lock className="w-3.5 h-3.5 shrink-0" />
+                                      </span>
+                                      <span className="flex-1 text-left break-words whitespace-normal text-xs">
+                                        {lesson.title}
+                                      </span>
+                                    </div>
+                                  </div>
+                                ) : (
                                   <Link
                                     key={lesson.id}
                                     to={lessonUrl}
@@ -245,6 +269,7 @@ export default function AppShell({ children, user, userProgress }) {
                 <SandboxItem icon={Code2} label="Encryption Playground" to="/encryption-playground" />
                 <SandboxItem icon={Shield} label="Encrypted Branching" to="/branching-simulator" />
                 <SandboxItem icon={Terminal} label="Leak Detector" to="/leak-detector" />
+                <SandboxItem icon={HelpCircle} label="Claude Guide" to="/claude-guide" />
               </div>
             </div>
           )}
@@ -341,7 +366,7 @@ export default function AppShell({ children, user, userProgress }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto scroll-smooth">
+        <main ref={mainRef} className="flex-1 overflow-y-auto scroll-smooth">
           <div className="min-h-full flex flex-col">
             <div className="flex-1">
               {children}

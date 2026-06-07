@@ -1,6 +1,10 @@
 ---
 title: "ABI Transforms (@cofhe/abi)"
 type: "reading"
+checkpointQuestion: "Why should you use transformEncryptedReturnTypes instead of handling raw return values manually?"
+checkpointOptions: "It automatically decrypts the values|It prevents shape/order mistakes when converting contract returns to { ctHash, utype } format|It converts plaintext to encrypted format|It removes the need for permits"
+checkpointCorrectIndex: "1"
+checkpointHint: "The lesson states that transformEncryptedReturnTypes converts contract ABI values to the SDK { ctHash, utype } format, avoiding hand-written tuple packing errors."
 ---
 
 # ABI Transforms (@cofhe/abi)

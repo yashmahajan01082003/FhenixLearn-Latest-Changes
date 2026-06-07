@@ -1,19 +1,29 @@
 ---
 title: "2.6 Challenge — First Encrypted Operation"
 type: "sandbox"
-requiredPatterns: "contract FirstEncryptedOperation, euint8, function submit, InEuint8, FHE.asEuint8, stored"
-successMessage: "Your encrypted operation contract looks great! You've handled input conversion, trivial encryption, and encrypted arithmetic. 🎉"
+requiredPatterns: "contract FirstEncryptedOperation, euint8, function submit, InEuint8, FHE.asEuint8, FHE.allowThis(stored), stored"
+hint: "You need to convert the input wrapper → euint8, apply encrypted math, store the result, and grant ACL permission to the contract itself."
+successMessage: "Perfect! You've successfully implemented a complete encrypted operation flow. You can now receive, process, and store encrypted values! 🎉"
 ---
 
 # 2.6 Challenge — First Encrypted Operation
 
-In this exercise, you will implement your first complete encrypted flow:
-1. Receive encrypted input
-2. Convert wrapper into `euintX`
-3. Apply encrypted math
-4. Store encrypted result
+## Your Mission
 
-## Starter Contract
+Implement a **complete encrypted computation flow** inside a smart contract. Your contract will:
+- Receive encrypted input from an external caller
+- Transform it into a usable encrypted type
+- Perform encrypted arithmetic
+- Safely store the encrypted result
+- Grant permission for future reuse
+
+This is the bridge between "encrypted math exists" → "I can use it in production contracts."
+
+---
+
+## Step-by-Step Walkthrough
+
+### 📋 The Starter Contract
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -24,30 +34,110 @@ import "@fhenixprotocol/cofhe-contracts/FHE.sol";
 contract FirstEncryptedOperation {
   euint8 public stored;
 
-  function submit(InEuint8 memory input) public {
-      // 1. Convert input wrapper -> encrypted compute type
-      euint8 x = FHE.asEuint8(input);
-
-      // 2. Trivially encrypt a literal
-      euint8 two = FHE.asEuint8(2);
-
-      // 3. Perform encrypted arithmetic
-      euint8 result = x * two;  // encrypted double
-
-      // 4. Store encrypted result
-      stored = result;
+  function submit(InEuint8 calldata input) external {
+      // Your code here — fill in all 4 steps below
   }
 }
 ```
 
-## Learning outcomes
-This challenge reinforces:
-* correct usage of `InEuintX`
-* the mandatory conversion step
-* trivial encryption
-* encrypted arithmetic
-* encrypted state storage
+---
 
-It bridges the conceptual shift from "encrypted math is a thing" to "I can now do it inside a smart contract safely."
+## ✋ What You'll Add (4 Steps)
 
-**You should now be able to:** use euintX/ebool and InE* → FHE.asE*; explain ACL basics and ciphertext lifecycle; perform encrypted arithmetic and comparisons; and avoid branching on encrypted values.
+### **Step 1: Convert the Wrapped Input** 
+🎯 **What:** Transform `InEuint8` wrapper → actual `euint8` encrypted value  
+🎯 **Why:** The wrapper protects the ciphertext in transit; you must unwrap it inside the contract to work with it  
+🎯 **How:** Use `FHE.asEuint8(input)`
+
+**Placeholder in code:**
+```solidity
+// TODO: Replace this comment with the conversion
+// euint8 value = FHE.asEuint8(input);
+```
+
+---
+
+### **Step 2: Perform Encrypted Arithmetic**
+🎯 **What:** Double the encrypted value using encrypted multiplication  
+🎯 **Why:** Homomorphic encryption lets you compute *over ciphertexts* without decryption  
+🎯 **How:** `value + value` (or `value * 2`)
+
+**Placeholder in code:**
+```solidity
+// TODO: Replace this comment with encrypted addition/multiplication
+// euint8 doubled = value + value;
+```
+
+---
+
+### **Step 3: Store the Encrypted Result**
+🎯 **What:** Save the encrypted value to contract state  
+🎯 **Why:** The contract now owns the ciphertext and can reuse it in future transactions  
+🎯 **How:** `stored = doubled;`
+
+**Placeholder in code:**
+```solidity
+// TODO: Replace this comment with storage
+// stored = doubled;
+```
+
+---
+
+### **Step 4: Grant ACL Permission**
+🎯 **What:** Tell the FHE system the contract can read/reuse the stored handle  
+🎯 **Why:** ACL prevents unauthorized code from accessing your encrypted data  
+🎯 **How:** `FHE.allowThis(stored)`
+
+**Placeholder in code:**
+```solidity
+// TODO: Replace this comment with ACL grant
+// FHE.allowThis(stored);
+```
+
+---
+
+## 🎓 Key Concepts Reinforced
+
+| Concept | Why It Matters |
+|---------|----------------|
+| **InEuintX wrapper** | Protects ciphertext during external calls |
+| **FHE.asEuintX()** | Mandatory conversion before you can compute |
+| **Encrypted arithmetic** | Math on encrypted values without decryption |
+| **State storage** | Contract now *owns* encrypted data |
+| **ACL.allowThis()** | Security: only contract can reuse its own handles |
+
+---
+
+## 💡 Learning Tip
+
+Imagine you're building a vault:
+1. **Wrapper** = sealed envelope arriving at your door
+2. **asEuint8()** = opening it inside your vault
+3. **Arithmetic** = doing work with what's inside
+4. **Storage** = locking the result back in the vault
+5. **allowThis()** = signing the vault so only you can open it again
+
+---
+
+## Complete Solution Pattern
+
+When you're done, your `submit()` function should look like:
+
+```solidity
+function submit(InEuint8 calldata input) external {
+    euint8 value = FHE.asEuint8(input);      // Convert wrapper
+    euint8 doubled = value + value;           // Encrypted math
+    stored = doubled;                         // Store result
+    FHE.allowThis(stored);                    // Grant ACL permission
+}
+```
+
+---
+
+## 🚀 What's Next After This?
+
+Once you master this pattern, you can:
+- Chain multiple encrypted operations
+- Combine multiple encrypted inputs
+- Use encrypted comparisons to branch safely
+- Build privacy-preserving applications
